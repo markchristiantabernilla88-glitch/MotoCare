@@ -1,6 +1,7 @@
 # MotoCare
-# MotoCare
-# MotoCare: A Vehicle Maintenance Appointment Scheduling and Reservation System
+
+**A Vehicle Maintenance Appointment Scheduling and Reservation System**
+
 ## 1. Project Title
 
 **MotoCare: A Vehicle Maintenance Appointment Scheduling and Reservation System**
@@ -110,6 +111,7 @@ The main objectives of MotoCare are:
 | Java Time API | Handling appointment dates and times |
 | File Handling | Saving and loading user and reservation information |
 | CSV | Exporting reservation reports |
+| Mermaid | UML diagrams in this README |
 | Visual Studio Code | Code editing and development |
 | GitHub | Source code repository and collaboration |
 
@@ -120,7 +122,6 @@ The main objectives of MotoCare are:
 | Cabral, Vince Rovick E. | Documentation |
 | Llamando, Godwin R. | Programmer / GUI Designer |
 | Tabernilla, Mark Christian D. | Project Leader / Programmer |
-
 
 ## 9. OOP Concepts Demonstrated
 
@@ -159,7 +160,7 @@ The program uses arrays and Java collections such as ArrayList, List, and TreeSe
 1. Download or clone the MotoCare project repository from GitHub.
 2. Open the project folder in Visual Studio Code.
 3. Make sure Java JDK is properly installed.
-4. Open the terminal inside the project folder.
+4. Open the terminal inside the folder that contains `MotoCare.java`.
 5. Compile the Java source code using:
 
    ```bash
@@ -174,6 +175,8 @@ The program uses arrays and Java collections such as ArrayList, List, and TreeSe
 
 7. The MotoCare login screen will appear.
 
+The program saves its data in `motocare-data.txt` and exports reports as `motocare-report.csv`. Both files are created in the folder where the program is run, so always run it from the same folder to keep the same accounts and reservations.
+
 ### Default Shop Staff Account
 
 | Field | Account Details |
@@ -185,7 +188,7 @@ Customers can also create their own accounts through the Create Account option.
 
 ## 11. Sample Screenshots
 
-The following screenshots should be included to demonstrate the actual system interface:
+The following screenshots show the actual system interface:
 
 1. Login Screen ![Login](<Screenshot (324).png>)
 2. Create Account Screen ![Registration](<Screenshot (325).png>)
@@ -198,7 +201,6 @@ The following screenshots should be included to demonstrate the actual system in
 9. Daily Schedule Screen ![Schedule](<Screenshot (332).png>)
 10. Daily Capacity Screen ![Daily Capacity](<Screenshot (333).png>)
 11. Reservation Report Screen ![Report](<Screenshot (334).png>)
-
 
 ## 12. Known Limitations
 
@@ -226,7 +228,7 @@ This project was developed by the members of the MotoCare project team as part o
 
 **Project:** MotoCare: A Vehicle Maintenance Appointment Scheduling and Reservation System
 
-**Repository:** (https://github.com/markchristiantabernilla88-glitch/MotoCare)
+**Repository:** [https://github.com/markchristiantabernilla88-glitch/MotoCare](https://github.com/markchristiantabernilla88-glitch/MotoCare)
 
 **Course:** Object-Oriented Programming (OOP 101)
 
@@ -235,14 +237,11 @@ This project was developed by the members of the MotoCare project team as part o
 ## GitHub Contribution
 
 Each team member is expected to contribute to the development of the project repository.
-
 Contributions may include:
 
-- Writing and improving the Java source code.
-- Designing and improving the graphical user interface.
-- Testing system functionalities and fixing errors.
-- Preparing project documentation.
-- Updating the README.md file.
+- Writing and improving the Java source code. - Mark Christian Tabernilla
+- Designing and improving the graphical user interface. - Godwin Llamando
+- Testing system functionalities and fixing errors. - Mark Christian Tabernilla
+- Preparing project documentation. - Vince Rovick Cabral
+- Updating the README.md file. - Vince Rovick Cabral and Godwin Llamando
 - Participating in project development and presentation.
-
-All team members should make their contributions through GitHub commits to document their participation in the project.

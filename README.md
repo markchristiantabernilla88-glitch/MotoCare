@@ -236,11 +236,11 @@ Each team member is expected to contribute to the development of the project rep
 
 Contributions may include:
 
-- Writing and improving the Java source code.
-- Designing and improving the graphical user interface.
-- Testing system functionalities and fixing errors.
-- Preparing project documentation.
-- Updating the README.md file.
+- Writing and improving the Java source code. - Mark Christian Tabernilla
+- Designing and improving the graphical user interface. - Godwin Llamando
+- Testing system functionalities and fixing errors. - Mark Christian Tabernilla
+- Preparing project documentation. - Vince Rovick Cabral
+- Updating the README.md file. - Vince Rovick Cabral and Godwin Llamando
 - Participating in project development and presentation.
 
 All team members should make their contributions through GitHub commits to document their participation in the project.
