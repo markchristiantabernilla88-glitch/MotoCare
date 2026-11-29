@@ -185,17 +185,17 @@ Customers can also create their own accounts through the Create Account option.
 
 The following screenshots should be included to demonstrate the actual system interface:
 
-1. Login Screen ![Login](<Screenshot (324).png>)
-2. Create Account Screen ![Registration](<Screenshot (325).png>)
-3. Customer Dashboard  ![CDashboard](<Screenshot (326).png>)
-4. Maintenance Services Screen  ![Maintenance](<Screenshot (327).png>)
-5. Make a Reservation Screen ![Reserve](<Screenshot (328).png>)
-6. My Appointments Screen ![Appointment](<Screenshot (329).png>)
-7. Shop Staff Dashboard ![Staff Dashboard](<Screenshot (330).png>)
-8. Manage Reservations Screen ![Manage](<Screenshot (331).png>)
-9. Daily Schedule Screen ![Schedule](<Screenshot (332).png>)
-10. Daily Capacity Screen ![Daily Capacity](<Screenshot (333).png>)
-11. Reservation Report Screen ![Report](<Screenshot (334).png>)
+1. Login Screen 
+2. Create Account Screen 
+3. Customer Dashboard 
+4. Maintenance Services Screen 
+5. Make a Reservation Screen 
+6. My Appointments Screen
+7. Shop Staff Dashboard 
+8. Manage Reservations Screen 
+9. Daily Schedule Screen 
+10. Daily Capacity Screen 
+11. Reservation Report Screen 
 
 
 ## 12. Known Limitations
