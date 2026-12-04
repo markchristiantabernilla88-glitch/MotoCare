@@ -23,7 +23,6 @@ public class MotoCare {
     private static final String DATA_FILE = "motocare-data.txt";
     private static final String REPORT_FILE = "motocare-report.csv";
     private static final int DAILY_LIMIT = 30;
-
     private static final int MAX_PER_SLOT = 2;
 
     private static final Color BLUE = new Color(13, 110, 253);
@@ -885,7 +884,7 @@ public class MotoCare {
             double cost = service.getCostFor(type);
             double labor = service.getLaborFor(type);
 
-            appointments.add(new Appointment(
+            Appointment newAppointment = new Appointment(
                     currentUser.getUsername(),
                     type.getLabel(),
                     vehicleDetails,
@@ -895,14 +894,15 @@ public class MotoCare {
                     cost,
                     labor,
                     "Pending"
-            ));
+            );
+            appointments.add(newAppointment);
             saveData();
 
             vehicleField.setText("");
             modelYearField.setText("");
             updateTimes.run();
 
-            setMessage(messageLabel, "<html>Reservation submitted (Pending): "
+            setMessage(messageLabel, "<html>Reservation submitted (" + newAppointment.getDisplayStatus() + "): "
                     + type.getLabel() + ", " + vehicleDetails + ", " + service.getName()
                     + "<br>" + date + " at " + time.format(TIME_FORMAT)
                     + "   |   Total: " + money(cost + labor) + "</html>", false);
@@ -940,7 +940,7 @@ public class MotoCare {
                     appointment.getVehicleType(),
                     appointment.getVehicle(),
                     appointment.getService(),
-                    appointment.getStatus(),
+                    appointment.getDisplayStatus(),
                     money(appointment.getTotal())
             });
         }
@@ -981,7 +981,7 @@ public class MotoCare {
                         appointment.getVehicleType(),
                         appointment.getVehicle(),
                         appointment.getService(),
-                        appointment.getStatus(),
+                        appointment.getDisplayStatus(),
                         money(appointment.getTotal())
                 });
             }
@@ -992,16 +992,16 @@ public class MotoCare {
             setMessage(messageLabel, "There are no reservations yet.", false);
         } else {
             setMessage(messageLabel,
-                    "Select a reservation, then choose a status below.", false);
+                    "Select a reservation, then mark it Completed or Rejected.", false);
         }
 
-        JButton approveButton = createFilledButton("Approve", 32);
+        JButton completeButton = createFilledButton("Complete", 32);
         JButton rejectButton = createOutlineButton(
                 "Reject", ERROR_RED, ERROR_RED_LIGHT, 32);
-        JButton pendingButton = createSmallButton("Set to Pending");
+        JButton pendingButton = createSmallButton("Reopen");
 
-        approveButton.addActionListener(e ->
-                updateStatus(table, "Approved", messageLabel, refresh));
+        completeButton.addActionListener(e ->
+                updateStatus(table, "Completed", messageLabel, refresh));
         rejectButton.addActionListener(e ->
                 updateStatus(table, "Rejected", messageLabel, refresh));
         pendingButton.addActionListener(e ->
@@ -1009,7 +1009,7 @@ public class MotoCare {
 
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         buttonRow.setBackground(Color.WHITE);
-        buttonRow.add(approveButton);
+        buttonRow.add(completeButton);
         buttonRow.add(rejectButton);
         buttonRow.add(pendingButton);
 
@@ -1021,6 +1021,7 @@ public class MotoCare {
         showScreen(createPage("Manage Reservations", content, messageLabel));
     }
 
+    // Manage Reservations screen: the table rows match the appointments list
     private static void updateStatus(JTable table, String newStatus,
                                      JLabel messageLabel, Runnable refresh) {
         int row = table.getSelectedRow();
@@ -1031,21 +1032,81 @@ public class MotoCare {
 
         Appointment appointment = appointments.get(row);
 
-        if (appointment.getStatus().equals("Rejected")
-                && !newStatus.equals("Rejected")
+        if (applyStatus(appointment, newStatus, messageLabel)) {
+            refresh.run();
+            table.setRowSelectionInterval(row, row);
+            setMessage(messageLabel,
+                    "Reservation " + (row + 1) + " is now "
+                            + appointment.getDisplayStatus() + ".", false);
+        }
+    }
+
+    // Daily Schedule screen: the table only shows one day, so use the shown list
+    private static void updateScheduleStatus(JTable table, List<Appointment> shown,
+                                             String newStatus, JLabel messageLabel,
+                                             Runnable refresh) {
+        int row = table.getSelectedRow();
+        if (row < 0 || row >= shown.size()) {
+            setMessage(messageLabel, "Select a reservation from the table first.", true);
+            return;
+        }
+
+        Appointment appointment = shown.get(row);
+
+        if (applyStatus(appointment, newStatus, messageLabel)) {
+            refresh.run();
+            table.setRowSelectionInterval(row, row);
+            setMessage(messageLabel,
+                    "The " + appointment.getTime().format(TIME_FORMAT)
+                            + " reservation is now " + appointment.getDisplayStatus() + ".",
+                    false);
+        }
+    }
+
+    // Shared rules for Complete, Reject and Reopen. Returns true if the change was made.
+    private static boolean applyStatus(Appointment appointment, String newStatus,
+                                       JLabel messageLabel) {
+        LocalDate today = LocalDate.now();
+        String savedStatus = appointment.getStatus();
+
+        if (newStatus.equals("Completed")) {
+            if (savedStatus.equals("Rejected")) {
+                setMessage(messageLabel,
+                        "A rejected reservation cannot be completed. Reopen it first.", true);
+                return false;
+            }
+            if (appointment.getDate().isAfter(today)) {
+                setMessage(messageLabel,
+                        "This reservation is not due yet, so it cannot be completed.", true);
+                return false;
+            }
+        }
+
+        if (newStatus.equals("Rejected")) {
+            if (savedStatus.equals("Completed")) {
+                setMessage(messageLabel,
+                        "A completed reservation cannot be rejected.", true);
+                return false;
+            }
+            if (appointment.getDate().isBefore(today)) {
+                setMessage(messageLabel,
+                        "A reservation from a past date cannot be rejected.", true);
+                return false;
+            }
+        }
+
+        if (newStatus.equals("Pending")
+                && savedStatus.equals("Rejected")
                 && countReservationsForSlot(
                 appointment.getDate(), appointment.getTime()) >= MAX_PER_SLOT) {
             setMessage(messageLabel,
                     "That time is already full, so this reservation cannot be reopened.", true);
-            return;
+            return false;
         }
 
         appointment.setStatus(newStatus);
         saveData();
-        refresh.run();
-        table.setRowSelectionInterval(row, row);
-        setMessage(messageLabel,
-                "Reservation " + (row + 1) + " is now " + newStatus + ".", false);
+        return true;
     }
 
     private static void showCapacity() {
@@ -1142,7 +1203,11 @@ public class MotoCare {
         DefaultTableModel model = createTableModel(columns);
         JTable table = new JTable(model);
         styleTable(table);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         alignRight(table, 7);
+
+        // Reservations currently shown, in the same order as the table rows
+        List<Appointment> shown = new ArrayList<>();
 
         panel.add(createTableScroll(table), BorderLayout.CENTER);
 
@@ -1155,9 +1220,17 @@ public class MotoCare {
         labels.add(summaryLabel);
         labels.add(messageLabel);
 
+        JButton completeButton = createFilledButton("Complete", 32);
+        JButton rejectButton = createOutlineButton(
+                "Reject", ERROR_RED, ERROR_RED_LIGHT, 32);
+        JButton reopenButton = createSmallButton("Reopen");
         JButton backButton = createSmallButton("Back");
+
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttonRow.setBackground(Color.WHITE);
+        buttonRow.add(completeButton);
+        buttonRow.add(rejectButton);
+        buttonRow.add(reopenButton);
         buttonRow.add(backButton);
 
         JPanel bottom = new JPanel(new BorderLayout(0, 8));
@@ -1172,6 +1245,8 @@ public class MotoCare {
 
             LocalDate date = selectedDate[0];
             List<Appointment> rows = getAppointmentsForDate(date);
+            shown.clear();
+            shown.addAll(rows);
 
             for (Appointment appointment : rows) {
                 model.addRow(new Object[]{
@@ -1181,7 +1256,7 @@ public class MotoCare {
                         appointment.getVehicleType(),
                         appointment.getVehicle(),
                         appointment.getService(),
-                        appointment.getStatus(),
+                        appointment.getDisplayStatus(),
                         money(appointment.getTotal())
                 });
             }
@@ -1220,6 +1295,13 @@ public class MotoCare {
         goButton.addActionListener(goToDate);
         dateField.addActionListener(goToDate);
 
+        completeButton.addActionListener(e ->
+                updateScheduleStatus(table, shown, "Completed", messageLabel, refresh));
+        rejectButton.addActionListener(e ->
+                updateScheduleStatus(table, shown, "Rejected", messageLabel, refresh));
+        reopenButton.addActionListener(e ->
+                updateScheduleStatus(table, shown, "Pending", messageLabel, refresh));
+
         backButton.addActionListener(e -> showDashboard());
 
         refresh.run();
@@ -1248,7 +1330,7 @@ public class MotoCare {
 
         JLabel heading = createHeading("Reservation Report");
 
-        String[] filters = {"All", "Pending", "Approved", "Rejected"};
+        String[] filters = {"All", "Pending", "Active", "Ended", "Completed", "Rejected"};
         JComboBox<String> filterBox = new JComboBox<>(filters);
 
         JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
@@ -1313,7 +1395,7 @@ public class MotoCare {
                         appointment.getVehicleType(),
                         appointment.getVehicle(),
                         appointment.getService(),
-                        appointment.getStatus(),
+                        appointment.getDisplayStatus(),
                         money(appointment.getCost()),
                         money(appointment.getLabor()),
                         money(appointment.getTotal())
@@ -1338,12 +1420,12 @@ public class MotoCare {
         showScreen(panel);
     }
 
-    // Reservations
+    // Reservations (filtered by the displayed status)
     private static List<Appointment> getReportRows(String statusFilter) {
         List<Appointment> rows = new ArrayList<>();
         for (Appointment appointment : appointments) {
             if (statusFilter.equals("All")
-                    || appointment.getStatus().equals(statusFilter)) {
+                    || appointment.getDisplayStatus().equals(statusFilter)) {
                 rows.add(appointment);
             }
         }
@@ -1384,7 +1466,7 @@ public class MotoCare {
                         csv(appointment.getVehicleType()),
                         csv(appointment.getVehicle()),
                         csv(appointment.getService()),
-                        appointment.getStatus(),
+                        appointment.getDisplayStatus(),
                         plainAmount(appointment.getCost()),
                         plainAmount(appointment.getLabor()),
                         plainAmount(appointment.getTotal())
@@ -1580,12 +1662,16 @@ public class MotoCare {
 
         private Color statusColor(String text) {
             switch (text) {
-                case "Approved":
+                case "Active":
                     return SUCCESS_GREEN;
+                case "Completed":
+                    return BLUE_DARK;
                 case "Rejected":
                     return ERROR_RED;
                 case "Pending":
                     return WARNING_ORANGE;
+                case "Ended":
+                    return Color.GRAY;
                 default:
                     return TEXT_DARK;
             }
@@ -1746,7 +1832,8 @@ public class MotoCare {
             this.time = time;
             this.cost = cost;
             this.labor = labor;
-            this.status = status;
+            // Older saved files may still contain "Approved"
+            this.status = status.equals("Approved") ? "Pending" : status;
         }
 
         public String getCustomerUsername() {
@@ -1791,6 +1878,22 @@ public class MotoCare {
 
         public void setStatus(String status) {
             this.status = status;
+        }
+
+        // Status
+        public String getDisplayStatus() {
+            if (status.equals("Completed") || status.equals("Rejected")) {
+                return status;
+            }
+
+            LocalDate today = LocalDate.now();
+            if (date.equals(today)) {
+                return "Active";
+            }
+            if (date.isBefore(today)) {
+                return "Ended";
+            }
+            return "Pending";
         }
     }
 }
